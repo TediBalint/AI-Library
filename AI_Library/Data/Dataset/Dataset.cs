@@ -28,7 +28,15 @@ namespace AI_Library.Data.Dataset
 			X = _x;
 			y = _y;
 		}
-
+		public (List<Value> X, Value y) this[int index]
+		{
+			get => (X[index], y[index]);
+			set
+			{
+				X[index] = value.X;
+				y[index] = value.y;
+			}
+		}
 		public IEnumerator<(List<Value> X, Value y)> GetEnumerator()
 		{
 			for (int i = 0; i < Count; i++)

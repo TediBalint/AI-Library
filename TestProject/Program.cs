@@ -16,12 +16,11 @@ namespace TestProject
 		private static void CircleClassifTest()
 		{
 			Stopwatch sw = Stopwatch.StartNew();
-			double LR = 0.001;
+			double LR = 0.01;
 			int EPOCHS = 100;
-
-			CircleClassifierDataset circleDataset = new CircleClassifierDataset(300, 0.5, 0.5, 1, 1.2);
+			CircleClassifierDataset circleDataset = new CircleClassifierDataset(100, 0.5, 0.5, 1, 1.2);
 			MLP model = new MLP(2, [30, 30, 1], [Functional.ReLU, Functional.ReLU, Functional.Sigmoid]);
-			Adam optimizer = new Adam(model.Parameters(), _lr:LR);
+			Adam optimizer = new Adam(model.Parameters(), _lr: LR);
 			for (int i = 0; i < EPOCHS; i++)
 			{
 				Value loss = 0;

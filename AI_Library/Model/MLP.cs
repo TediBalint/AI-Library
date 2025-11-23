@@ -26,7 +26,7 @@ namespace AI_Library.Model
 		public List<Value> Parameters()
 		{
 			List<Value> parameters = new List<Value>();
-			foreach (LinearLayer layer in layers) foreach (Value param in layer.Parameters()) parameters.Add(param);
+			foreach (LinearLayer layer in layers) parameters.AddRange(layer.Parameters());
 			return parameters;
 		}
 	}

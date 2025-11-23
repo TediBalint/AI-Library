@@ -10,33 +10,33 @@ namespace AI_Library.Model.Layers
 
 		public BatchNormLayer(int featureCount)
 		{
-			gamma = new List<Value>(featureCount);
-			beta = new List<Value>(featureCount);
-			for (int i = 0; i < featureCount; i++)
-			{
-				gamma.Add(new Value(1.0)); 
-				beta.Add(new Value(0.0));
-			}
+			gamma = Enumerable.Repeat(new Value(1.0), featureCount).ToList();
+			beta = Enumerable.Repeat(new Value(0.0), featureCount).ToList();
 		}
 
 		public List<Value> Forward(List<Value> x)
 		{
 			int n = x.Count;
 
+			// Compute mean
 			double mean = 0.0;
-			foreach (Value val in x) mean += val.data;
+			for (int i = 0; i < n; i++)
+			{
+				mean += x[i].data;
+			}
 			mean /= n;
 
-			double variance = 0.0;
+			// Compute variance
+			double var = 0.0;
 			for (int i = 0; i < n; i++)
 			{
 				double diff = x[i].data - mean;
-				variance += diff * diff;
+				var += diff * diff;
 			}
-			variance /= n;
+			var /= n;
 
 			List<Value> output = new List<Value>(n);
-			double sqrtVar = Math.Sqrt(variance + eps);
+			double sqrtVar = Math.Sqrt(var + eps);
 			for (int i = 0; i < n; i++)
 			{
 				Value normalized = (x[i] - mean) / sqrtVar;
@@ -46,14 +46,11 @@ namespace AI_Library.Model.Layers
 
 			return output;
 		}
-
 		public List<Value> Parameters()
 		{
-			// Return both gamma and beta as parameters
-			List<Value> parameters = new List<Value>(gamma.Count + beta.Count);
-			for (int i = 0; i < gamma.Count; i++) parameters.Add(gamma[i]);
-			for (int i = 0; i < beta.Count; i++) parameters.Add(beta[i]);
+			List<Value> parameters = [.. gamma, .. beta];
 			return parameters;
 		}
 	}
+	
 }

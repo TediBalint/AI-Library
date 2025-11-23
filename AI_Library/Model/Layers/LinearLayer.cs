@@ -24,7 +24,7 @@ namespace AI_Library.Model.Layers
 		public List<Value> Parameters()
 		{
 			List<Value> parameters = new List<Value>();
-			foreach (Neuron neuron in neurons) foreach (Value param in neuron.Parameters()) parameters.Add(param);
+			foreach (Neuron neuron in neurons) parameters.AddRange(neuron.Parameters());
 			return parameters;
 		}
 	}
