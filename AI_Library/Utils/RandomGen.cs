@@ -17,7 +17,7 @@ namespace AI_Library.Utils
 		public static double GetDoubleInRange(double start, double end)
 		{
 			if (start > end) (start, end) = (end, start);
-			return start + rand.NextDouble() * (start - end);
+			return start + rand.NextDouble() * (end - start);
 		}
 		public static List<Value> GetRandList(double start, double end, int features)
 		{

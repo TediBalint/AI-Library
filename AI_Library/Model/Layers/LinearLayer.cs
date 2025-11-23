@@ -1,23 +1,24 @@
-﻿using System;
+﻿using AI_Library.Model.Engine;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace AI_Library.Model.Engine
+namespace AI_Library.Model.Layers
 {
-	public class Layer
+	public class LinearLayer : ILayer
 	{
 		private List<Neuron> neurons;
-		public Layer(int inputs, int outputs, Func<Value, Value>? activation = null)
+		public LinearLayer(int inputs, int outputs, Func<Value, Value>?activation = null)
 		{
 			neurons = new List<Neuron>();
 			for (int i = 0; i < outputs; i++) neurons.Add(new Neuron(inputs, activation));
 		}
-		public List<Value> Run(List<Value> x)
+		public List<Value> Forward(List<Value> x)
 		{
 			List<Value> outs = new List<Value>();
-			foreach (Neuron neuron in neurons) outs.Add(neuron.Run(x));
+			foreach (Neuron neuron in neurons) outs.Add(neuron.Forward(x));
 			return outs;
 		}
 		public List<Value> Parameters()

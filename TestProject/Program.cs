@@ -3,7 +3,7 @@ using AI_Library.Model;
 using AI_Library.Model.Engine;
 using AI_Library.Optim;
 using AI_Library.Utils;
-using System.Data;
+using System.Diagnostics;
 
 namespace TestProject
 {
@@ -15,25 +15,28 @@ namespace TestProject
 		}
 		private static void CircleClassifTest()
 		{
-			double LR = 0.01;
-			int EPOCHS = 1000;
+			Stopwatch sw = Stopwatch.StartNew();
+			double LR = 0.001;
+			int EPOCHS = 100;
 
-			Dataset circleDataset = new CircleClassifierDataset();
-			MLP model = new MLP(2, [5, 5, 1], [Functional.ReLU, Functional.ReLU, Functional.Sigmoid]);
+			CircleClassifierDataset circleDataset = new CircleClassifierDataset(300, 0.5, 0.5, 1, 1.2);
+			MLP model = new MLP(2, [30, 30, 1], [Functional.ReLU, Functional.ReLU, Functional.Sigmoid]);
 			Adam optimizer = new Adam(model.Parameters(), _lr:LR);
 			for (int i = 0; i < EPOCHS; i++)
 			{
 				Value loss = 0;
 				foreach ((List<Value> X, Value y) in circleDataset)
 				{
-					loss += Functional.BCE(model.Run(X)[0], y);
+					loss += Functional.BCE(model.Forward(X)[0], y);
 				}
 				optimizer.zero_grad();
 				loss.Backward();
 				optimizer.step();
-				if ((i + 1) % 100 == 0) Console.WriteLine($"Epoch: {i + 1}| Loss: {loss.data / circleDataset.Count}");
+				if ((i + 1) % 10 == 0) Console.WriteLine($"Epoch: {i + 1}| Loss: {loss.data / circleDataset.Count}");
 			}
-			optimizer.PrintParameters();
+			sw.Stop();
+			Console.WriteLine($"\nTraining Time: {sw.ElapsedMilliseconds} ms");
+			//optimizer.PrintParameters();
 		}
 		private static void AdamTest()
 		{
@@ -48,7 +51,7 @@ namespace TestProject
 				List<Value> y_s = new List<Value>();
 				foreach ((List<Value> X, Value y) in dataset)
 				{
-					ypred.Add(model.Run(X)[0]);
+					ypred.Add(model.Forward(X)[0]);
 					y_s.Add(y);
 				}
 				Value loss = Functional.RMSE(ypred, y_s);
@@ -72,7 +75,7 @@ namespace TestProject
 				List<Value> y_s = new List<Value>();
 				foreach ((List<Value> X, Value y) in dataset)
 				{
-					ypred.Add(model.Run(X)[0]);
+					ypred.Add(model.Forward(X)[0]);
 					y_s.Add(y);
 				}
 				Value loss = Functional.RMSE(ypred, y_s);
@@ -98,7 +101,7 @@ namespace TestProject
 			Dataset dataset = new Dataset(xs, ys);
 			MLP model = new MLP(2, [2,3,3, 1]);
 			SGD optimizer = new SGD(model.Parameters());
-			Console.WriteLine(model.Run([1, 2.3])[0]);
+			Console.WriteLine(model.Forward([1, 2.3])[0]);
 			int EPOCHS = 1000;
 			for (int i = 0; i < EPOCHS; i++) 
 			{
@@ -106,7 +109,7 @@ namespace TestProject
 				List<Value> y_s = new List<Value>();
 				foreach ((List<Value> X, Value y) in dataset)
 				{
-					ypred.Add(model.Run(X)[0]);
+					ypred.Add(model.Forward(X)[0]);
 					y_s.Add(y);
 				}
 				Value loss = Functional.RMSE(ypred, y_s);
@@ -116,7 +119,7 @@ namespace TestProject
 				if ((i+1) % 100 == 0) Console.WriteLine($"Epoch: {i + 1}| Loss: {loss.data /dataset.Count}");
 			}
 
-			Console.WriteLine(model.Run([1, 2.3])[0]);
+			Console.WriteLine(model.Forward([1, 2.3])[0]);
 
 		}
 		private static void NeuronTest()
@@ -127,7 +130,7 @@ namespace TestProject
 			double lr = 0.1;
 			for (int i = 0; i < steps; i++)
 			{
-				Value loss = neuron.Run(inputs);
+				Value loss = neuron.Forward(inputs);
 				foreach (Value val in neuron.Parameters()) val.grad = 0;
 				loss.Backward();
 				foreach (Value val in neuron.Parameters()) val.data -= val.grad * lr;

@@ -15,7 +15,7 @@ namespace AI_Library.Model.Engine
 
 		public Neuron(int inputs, Func<Value, Value>? _activation = null)
 		{
-			if (_activation == null) activation = Functional.ReLU;
+			if (_activation == null) activation = Functional.Identity;
 			else activation = _activation;
 			w = new List<Value>();
 			double scale = Math.Sqrt(2.0 / inputs); 
@@ -26,7 +26,7 @@ namespace AI_Library.Model.Engine
 			}
 			b = 0.0;b.label = "b";
 		}
-		public Value Run(List<Value> x)
+		public Value Forward(List<Value> x)
 		{
 			Value act = b;
 			for (int i = 0; i < x.Count; i++) act += w[i] * x[i];
