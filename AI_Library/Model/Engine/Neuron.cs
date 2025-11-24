@@ -17,14 +17,7 @@ namespace AI_Library.Model.Engine
 		{
 			if (_activation == null) activation = Functional.Identity;
 			else activation = _activation;
-			w = new List<Value>();
-			double scale = Math.Sqrt(2.0 / inputs); 
-			for (int i = 0; i < inputs; i++)
-			{
-				Value randomValue = new Value((Random.Shared.NextDouble() * 2 - 1) * scale, _label:"w");
-				w.Add(randomValue);
-			}
-			b = 0.0;b.label = "b";
+			(w,b) = RandomGen.GetKaimingInit(inputs);
 		}
 		public Value Forward(List<Value> x)
 		{

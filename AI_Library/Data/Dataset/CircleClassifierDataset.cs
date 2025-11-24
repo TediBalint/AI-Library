@@ -20,7 +20,7 @@ namespace AI_Library.Data.Dataset
 			int random_state=42
 		)
 		: base(
-			  RandomGen.GetRandMat(center_X - radius * area, center_X + radius * area, samples, 2),
+			  RandomGen.GetRandMat([center_X - radius * area, center_Y - radius * area], [center_X + radius * area, center_Y + radius * area], samples, 2),
 			  x => GenFunc(x, center_X, center_Y, radius))
 		{
 		}

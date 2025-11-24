@@ -15,7 +15,11 @@ namespace AI_Library.Model
 			layers = new List<ILayer>();
 		}
 		public List<ILayer> layers;
-		public abstract List<Value> Forward(List<Value> x);
+		public List<Value> Forward(List<Value> x)
+		{
+			foreach (ILayer layer in layers) x = layer.Forward(x);
+			return x;
+		}
 		public List<Value> Parameters()
 		{
 			List<Value> output = new List<Value>();
