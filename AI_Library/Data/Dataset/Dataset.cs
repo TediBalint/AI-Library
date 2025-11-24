@@ -47,6 +47,7 @@ namespace AI_Library.Data.Dataset
 
 		IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 		public int Count => y.Count;
+		public int Len => y.Count;
 	}
 
 }
