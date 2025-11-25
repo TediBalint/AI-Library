@@ -222,6 +222,33 @@ namespace AI_Library.Data
             }
             return new Series<U>(_data, [.. index], name);
         }
-
+        public static Series<T> operator +(Series<T> curr, Series<T> other)
+        {
+            Series<T> output = curr.copy(true);
+            Debug.Assert(output.Count == other.Count, "Two Series Added do not match size");
+            for (int i = 0; i < curr.Count; i++) output.data[i] = (T)((dynamic)output!.data[i] + (dynamic)other.data[i]);
+            return output;
+        }
+        public static Series<T> operator *(Series<T> curr, Series<T> other)
+        {
+            Series<T> output = curr.copy(true);
+            Debug.Assert(output.Count == other.Count, "Two Series Added do not match size");
+            for (int i = 0; i < curr.Count; i++) output.data[i] = (T)((dynamic)output!.data[i] * (dynamic)other.data[i]);
+            return output;
+        }
+        public static Series<T> operator /(Series<T> curr, Series<T> other)
+        {
+            Series<T> output = curr.copy(true);
+            Debug.Assert(output.Count == other.Count, "Two Series Added do not match size");
+            for (int i = 0; i < curr.Count; i++) output.data[i] = (T)((dynamic)output!.data[i] / (dynamic)other.data[i]);
+            return output;
+        }
+        public static Series<T> operator -(Series<T> curr, Series<T> other)
+        {
+            Series<T> output = curr.copy(true);
+            Debug.Assert(output.Count == other.Count, "Two Series Added do not match size");
+            for (int i = 0; i < curr.Count; i++) output.data[i] = (T)((dynamic)output!.data[i] - (dynamic)other.data[i]);
+            return output;
+        }
     }
 }
