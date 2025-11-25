@@ -94,8 +94,8 @@ namespace TestProject
             List<Value> ys = [6.5, 2.3, 1.8, 8.5, 2.5];
 
             Dataset dataset = new Dataset(xs, ys);
-            MLP model = new MLP(2, [2, 3, 3, 1]);
-            SGD optimizer = new SGD(model.Parameters());
+            MLP model = new MLP(2, [30, 30, 1], [Functional.ReLU, Functional.ReLU, Functional.Identity]);
+            Adam optimizer = new Adam(model.Parameters());
             Console.WriteLine(model.Forward([1, 2.3])[0]);
             int EPOCHS = 1000;
             for (int i = 0; i < EPOCHS; i++)
