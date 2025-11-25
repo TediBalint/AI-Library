@@ -11,7 +11,7 @@ namespace TestProject
 	{
 		static void Main(string[] args)
 		{
-			ModelTests.BaseModelTest();
+			SeriesTests.BasicTests();
 		}
 		
 	}
