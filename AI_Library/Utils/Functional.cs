@@ -13,6 +13,23 @@ namespace AI_Library.Utils
 		public static Value ReLU(Value val) => val.ReLU();
 		public static Value Sigmoid(Value val) => val.Sigmoid();
 		public static Value Identity(Value val) => val;
+		public static List<Value> SoftMax(List<Value> values)
+		{
+			Value sum = 0;
+			foreach (Value v in values) sum += v.Exp();
+			List<Value> output = new List<Value>();
+			foreach (Value item in values) output.Add(item.Exp() / sum);
+			return output;
+		}
+		public static Value CrossEntropyLoss(List<Value> probs, List<Value> target)
+		{
+			Value loss = 0;
+			for (int i = 0; i < probs.Count; i++)
+			{
+				loss += target[i] * (-probs[i].Log());
+			}
+			return loss;
+		}
 		public static Value MSE(List<Value> preds, List<Value> target)
 		{
 			Value output = 0;

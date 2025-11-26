@@ -26,5 +26,17 @@ namespace AI_Library.Model
 			foreach (ILayer layer in layers) output.AddRange(layer.Parameters());
 			return output;
 		}
+		public void NoGrad()
+		{
+			foreach (Value item in Parameters()) item.requires_grad = false;
+		}
+		public void Eval()
+		{
+			NoGrad();
+		}
+		public void Train()
+		{
+			foreach (Value item in Parameters()) item.requires_grad = true;
+		}
 	}
 }

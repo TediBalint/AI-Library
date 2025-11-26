@@ -11,4 +11,10 @@
     <ProjectReference Include="..\AI_Library\AI_Library.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="names.txt">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>

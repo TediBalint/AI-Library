@@ -9,7 +9,7 @@ namespace AI_Library.Utils
 {
 	public class RandomGen
 	{
-		private static Random rand = new Random();
+		public static Random rand = new Random();
 		public static void SetSeed(int seed)
 		{
 			rand = new Random(seed);
