@@ -1,13 +1,15 @@
 ﻿using AI_Library.Model;
 using AI_Library.Model.Engine;
+using AI_Library.Model.Layers;
 using AI_Library.Optim;
 using AI_Library.Utils;
+using System.Net;
 
 namespace TestProject
 {
 	public class Makemore
 	{
-		private string path;
+        private string path;
 		private List<List<double>> char_counts;
 		private List<List<Value>> P;
 		private Dictionary<char, int> stoi;
@@ -19,9 +21,16 @@ namespace TestProject
 		private const double CORRECT_VAL = 0.95;
 
 		private Model model;
-		public Makemore(string _path)
+		private RNNMakeMoreModel modelRNN;
+        public Makemore(string _path)
 		{
 			path = _path;
+			start();
+		}
+		public Makemore(string _path, RNNMakeMoreModel _modelRNN)
+		{
+			path = _path;
+			modelRNN = _modelRNN;
 			start();
 		}
 		public Makemore(string _path, Model _model)
@@ -96,10 +105,53 @@ namespace TestProject
 				if (print_every > 0) Console.WriteLine($"Epoch {epoch+1} | Loss: {loss_sum / char_count}\n");
 			}
 		}
-		public void trainRNN(int epochs = 1, int max_words = 5000, double lr = 0.01, bool safe = true, int print_every = 100)
-		{
-
-		}
+        public void train_RNN(int epochs = 1, int max_words = 5000, double lr = 0.01, bool safe = true, int print_every = 100)
+        {
+            modelRNN.Train();
+            int word_count = 0;
+            Adam optimizer = new Adam(modelRNN.Parameters(), _lr: lr);
+            for (int epoch = 0; epoch < epochs; epoch++)
+            {
+                if (print_every > 0) Console.WriteLine($"Starting Epoch {epoch + 1}");
+                int char_count = 0;
+                double loss_sum = 0.0;
+                for (int word_idx = 0; word_idx < words.Count; word_idx++)
+                {
+                    word_count++;
+                    string word = words[word_idx] + ".";
+                    Value loss = 0.0;
+                    char input = '.';
+					List<Value> hiddens = [.. Enumerable.Repeat(0, 27)];
+                    for (int i = 0; i < word.Length; i++)
+                    {
+                        char_count++;
+                        char correct_char = word[i];
+                        int correct_idx = stoi[correct_char];
+                        List<Value> target = Enumerable.Repeat(new Value(NOISE_VAL), 27).ToList();
+                        target[correct_idx] = new Value(CORRECT_VAL);
+                        int in_idx = stoi[input];
+						List<Value> model_probes = modelRNN.Forward(P[in_idx], hiddens);
+						hiddens = model_probes;
+                        model_probes = Functional.SoftMax(model_probes);
+                        loss += Functional.CrossEntropyLoss(model_probes, target);
+                        char out_char = itos[multinomial([.. model_probes.Select(x => x.data)])];
+                        if (safe) input = correct_char;
+                        else input = out_char;
+                    }
+                    loss_sum += loss.data;
+                    optimizer.zero_grad();
+                    loss.Backward();
+                    optimizer.step();
+                    if ((word_idx + 1) % print_every == 0 && print_every > 0) Console.WriteLine($"\tWord {word_idx + 1} | Loss: {loss_sum / char_count}");
+                    if (word_count > max_words)
+                    {
+                        if (print_every > 0) Console.WriteLine($"Exiting training because reached max words {max_words}\nepoch: {epoch + 1}\nLoss: {loss_sum / char_count}");
+                        return;
+                    }
+                }
+                if (print_every > 0) Console.WriteLine($"Epoch {epoch + 1} | Loss: {loss_sum / char_count}\n");
+            }
+        }
 		public string inference()
 		{
 			string output = "";

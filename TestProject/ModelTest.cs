@@ -20,11 +20,11 @@ namespace TestProject
         {
             public NormModel() : base()
             {
-                layers.Add(new LinearLayer(2, 5));
-                layers.Add(new LayerNorm(5));
-                layers.Add(new ActivationLayer(Functional.ReLU));
-                layers.Add(new LinearLayer(5, 1));
-                layers.Add(new ActivationLayer(Functional.Sigmoid));
+                forward_layers.Add(new LinearLayer(2, 5));
+                forward_layers.Add(new LayerNorm(5));
+                forward_layers.Add(new ActivationLayer(Functional.ReLU));
+                forward_layers.Add(new LinearLayer(5, 1));
+                forward_layers.Add(new ActivationLayer(Functional.Sigmoid));
             }
         }
         public static void BaseModelTest()

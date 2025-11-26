@@ -10,20 +10,22 @@ namespace AI_Library.Model
 {
 	public abstract class Model : ILayer
 	{
+		public List<ILayer> forward_layers;
+		public List<ILayer> param_layers;
 		public Model()
 		{
-			layers = new List<ILayer>();
+			forward_layers = new List<ILayer>();
+			param_layers = new List<ILayer>();
 		}
-		public List<ILayer> layers;
 		public virtual List<Value> Forward(List<Value> x)
 		{
-			foreach (ILayer layer in layers) x = layer.Forward(x);
+			foreach (ILayer layer in forward_layers) x = layer.Forward(x);
 			return x;
 		}
 		public List<Value> Parameters()
 		{
 			List<Value> output = new List<Value>();
-			foreach (ILayer layer in layers) output.AddRange(layer.Parameters());
+			foreach (ILayer layer in param_layers) output.AddRange(layer.Parameters());
 			return output;
 		}
 		public void NoGrad()

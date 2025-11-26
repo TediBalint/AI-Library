@@ -12,8 +12,15 @@ namespace AI_Library.Utils
 	{
 		public static Value Tanh(Value val) => val.Tanh();
 		public static Value ReLU(Value val) => val.ReLU();
+		public static List<Value> ReLU(List<Value> val)
+		{
+            List<Value> output = new List<Value>();
+            foreach (Value v in val) output.Add(ReLU(v));
+            return output;
+        }
 		public static Value Sigmoid(Value val) => val.Sigmoid();
 		public static Value Identity(Value val) => val;
+        
 		public static List<Value> SoftMax(List<Value> values)
 		{
 			Value sum = 0;

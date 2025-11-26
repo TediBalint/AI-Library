@@ -14,7 +14,8 @@ namespace AI_Library.Model
 		public MLP(int inputs, List<int> outputs, List<Func<Value, Value>>? activations = null)
 		{
 			List<int> layer_sizes = [inputs, .. outputs];
-			for (int i = 0; i < outputs.Count; i++) layers.Add(new LinearLayer(layer_sizes[i], layer_sizes[i + 1], activations?[i] ?? Functional.ReLU));
+			for (int i = 0; i < outputs.Count; i++) forward_layers.Add(new LinearLayer(layer_sizes[i], layer_sizes[i + 1], activations?[i] ?? Functional.ReLU));
+			param_layers = forward_layers;
 		}
 	}
 }
