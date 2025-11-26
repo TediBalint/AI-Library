@@ -11,16 +11,19 @@ namespace AI_Library.Utils
 	public static class Functional
 	{
 		public static Value Tanh(Value val) => val.Tanh();
+		public static List<Value> Tanh(List<Value> val) => applyFunc(val, Tanh);
 		public static Value ReLU(Value val) => val.ReLU();
-		public static List<Value> ReLU(List<Value> val)
-		{
-            List<Value> output = new List<Value>();
-            foreach (Value v in val) output.Add(ReLU(v));
-            return output;
-        }
+		public static List<Value> ReLU(List<Value> val) => applyFunc(val, ReLU);
 		public static Value Sigmoid(Value val) => val.Sigmoid();
+		public static List<Value> Sigmoid(List<Value> val) => applyFunc(val, Sigmoid);
 		public static Value Identity(Value val) => val;
-        
+        public static List<Value> Concat(List<Value> arr1, List<Value> arr2)
+		{
+			List<Value> result = new List<Value>(arr1.Count + arr2.Count);
+			result.AddRange(arr1);
+			result.AddRange(arr2);
+			return result;
+		}
 		public static List<Value> SoftMax(List<Value> values)
 		{
 			Value sum = 0;
@@ -35,7 +38,7 @@ namespace AI_Library.Utils
             int m = a[0].Count;              
             int p = b[0].Count;              
 			Debug.Assert(b.Count == m, $"Matrix dimension mismatch: A is {n}x{m}, but B is {b.Count}x{p}");
-            List<List<Value>> result = new List<List<Value>>(n);
+            List<List<Value>> output = new List<List<Value>>(n);
             for (int i = 0; i < n; i++)
             {
                 List<Value> row = new List<Value>(p);
@@ -45,29 +48,42 @@ namespace AI_Library.Utils
                     for (int k = 0; k < m; k++) sum += a[i][k] * b[k][j];
                     row.Add(sum);
                 }
-                result.Add(row);
+                output.Add(row);
             }
 
-            return result;
+            return output;
         }
-        public static List<Value> Add(this List<Value> a, List<Value> b)
+		public static Value Dot(List<Value> a, List<Value> b)
+		{
+			Debug.Assert(a.Count == b.Count, "Vector dimension mismatch");
+			Value sum = new Value(0);
+			for (int i = 0; i < a.Count; i++)
+				sum += a[i] * b[i];
+			return sum;
+		}
+		public static List<Value> Add(this List<Value> a, List<Value> b)
         {
             Debug.Assert(a.Count == b.Count, $"Vector length mismatch: a has {a.Count} elements, b has {b.Count} elements");
-            List<Value> result = new List<Value>(a.Count);
+            List<Value> output = new List<Value>(a.Count);
+            for (int i = 0; i < a.Count; i++) output.Add(a[i] + b[i]);
 
-            for (int i = 0; i < a.Count; i++)
-                result.Add(a[i] + b[i]);
-
-            return result;
+			return output;
         }
-        public static Value Dot(List<Value> a, List<Value> b)
-        {
-            Debug.Assert(a.Count == b.Count, "Vector dimension mismatch");
-            Value sum = new Value(0);
-            for (int i = 0; i < a.Count; i++)
-                sum += a[i] * b[i];
-            return sum;
-        }
+		public static List<Value> Mul(List<Value> a, List<Value> b)
+		{
+			Debug.Assert(a.Count == b.Count, $"Vector length mismatch: a has {a.Count} elements, b has {b.Count} elements");
+			List<Value> output = new List<Value>(a.Count);
+			for (int i = 0; i < a.Count; i++) output.Add(a[i] * b[i]);
+			return output;
+		}
+		public static List<Value> Sub(List<Value> a, List<Value> b)
+		{
+			Debug.Assert(a.Count == b.Count, $"Vector length mismatch: a has {a.Count} elements, b has {b.Count} elements");
+			List<Value> output = new List<Value>(a.Count);
+			for (int i = 0; i < a.Count; i++) output.Add(a[i] - b[i]);
+			return output;
+		}
+        
         public static Value CrossEntropyLoss(List<Value> probs, List<Value> target)
 		{
 			Value loss = 0;
@@ -96,6 +112,12 @@ namespace AI_Library.Utils
 		{
 			double eps = 1e-12;
 			return -(yTrue * yPred.Log() + (1 - yTrue) * (1 - yPred).Log());
+		}
+		private static List<Value> applyFunc(List<Value> val, Func<Value, Value> func)
+		{
+			List<Value> output = new List<Value>();
+			foreach (Value v in val) output.Add(func(v));
+			return output;
 		}
 	}
 }

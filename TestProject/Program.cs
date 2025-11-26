@@ -3,34 +3,51 @@ using AI_Library.Model;
 using AI_Library.Model.Engine;
 using AI_Library.Model.Layers;
 using AI_Library.Optim;
+using AI_Library.Optim.Scheduler;
 using AI_Library.Utils;
 using System.Diagnostics;
+using TestProject.MakeMore;
 
 namespace TestProject
 {
 	public class Program
 	{
-		public class MakeMoreModel : Model
+		public class SEQMakemoreModel : Model
 		{
-			public MakeMoreModel()
+			public SEQMakemoreModel()
 			{
-				forward_layers.Add(new LinearLayer(27, 32));
-				forward_layers.Add(new LayerNorm(32));
-				forward_layers.Add(new ActivationLayer(Functional.ReLU));
-				forward_layers.Add(new LinearLayer(32, 32));
-				forward_layers.Add(new LayerNorm(32));
-				forward_layers.Add(new ActivationLayer(Functional.ReLU));
-				forward_layers.Add(new LinearLayer(32, 27));
+				forward_layers = [
+					new LinearLayer(27, 32),
+					new LayerNorm(32),
+					new ReLU(),
+					new LinearLayer(32, 32),
+					new LayerNorm(32),
+					new ReLU(),
+					new LinearLayer(32, 27)
+				];
+				param_layers = [.. forward_layers];
 			}
+		}
+		private static void SEQMakemoreModelTest()
+		{
+			RandomGen.SetSeed(42);
+			Model model = new SEQMakemoreModel();
+			SEQMakemore m = new SEQMakemore("names.txt", model);
+			m.train(max_words: 1000);
+			for (int i = 0; i < 10; i++) Console.WriteLine(m.inference());
+		}
+		
+		private static void RNNMakemoreModelTest()
+		{
+			RandomGen.SetSeed(42);
+			RNNMakemore m = new RNNMakemore("names.txt", 27);
+			m.train(max_words:30000);
+			for (int i = 0; i < 10; i++) Console.WriteLine(m.inference());
 		}
 		static void Main(string[] args)
 		{
-			RandomGen.SetSeed(42);
-			//Model model = new MakeMoreModel();
-			Makemore.RNNMakeMoreModel model = new Makemore.RNNMakeMoreModel(27, 32, 27);
-			Makemore m = new Makemore("names.txt", model);
-			m.train_RNN(max_words:10000);
-			for (int i = 0; i < 10; i++) Console.WriteLine(m.inference());
+			//SEQMakemoreModelTest();
+			RNNMakemoreModelTest();
 		}
 		
 	}

@@ -18,8 +18,9 @@ namespace AI_Library.Optim
 
 		private List<double> m_params;
 		private List<double> v_params;
-		public Adam(List<Value> _parameters, double _lr = 0.001, double _b1 = 0.9, double _b2 = 0.999, double _eps = 1e-4, double _weight_decay = 0.01)
-		: base(_parameters, _lr)
+		public Adam(List<Value> _parameters, double _lr = 0.001, double _b1 = 0.9, double _b2 = 0.999, double _eps = 1e-4, double _weight_decay = 0.01,
+			GradClipping gradClipping = GradClipping.None, double grad_limit = 1.0)
+		: base(_parameters, _lr, Regularization.None, gradClipping, grad_limit)
 		{
 			weight_decay = _weight_decay;
 			b1 = _b1;
@@ -33,6 +34,7 @@ namespace AI_Library.Optim
 
 		public override void step()
 		{
+			base.step();
 			b1_t *= b1;
 			b2_t *= b2;
 			for (int i = 0; i < parameters.Count; i++)

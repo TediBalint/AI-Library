@@ -10,12 +10,16 @@ namespace AI_Library.Optim
 	public class SGD : Optimizer
 	{
 		private double lambda;
-		public SGD(List<Value> _parameters, double _lr=0.001, Regularization _regularization = Regularization.None, double _lambda = 0.0001) : base(_parameters, _lr, _regularization)
+		public SGD(List<Value> _parameters, double _lr=0.001, Regularization _regularization = Regularization.None, double _lambda = 0.0001,
+			GradClipping gradClipping = GradClipping.None, double grad_limit = 0.1	
+		) 
+		: base(_parameters, _lr, _regularization, gradClipping, grad_limit)
 		{
 			lambda = _lambda;
 		}
 		public override void step()
 		{
+			base.step();
 			if(regularization == Regularization.None)  foreach (Value param in parameters) param.data -= param.grad * lr;
 			else if(regularization == Regularization.L1)
 			{

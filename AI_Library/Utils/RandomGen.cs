@@ -56,6 +56,5 @@ namespace AI_Library.Utils
             Value b = 0.0; b.label = "b";
             return (w, b);
         }
-
     }
 }
