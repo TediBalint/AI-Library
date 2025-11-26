@@ -52,7 +52,7 @@ namespace TestProject
 			return p.Count - 1;
 		}
 		
-		public void train(int epochs = 1, int max_words = 5000, double lr = 0.01, bool safe = true, int print_every = 100)
+		public void trainSEQ(int epochs = 1, int max_words = 5000, double lr = 0.01, bool safe = true, int print_every = 100)
 		{
 			model.Train();
 			int word_count = 0;
@@ -95,6 +95,10 @@ namespace TestProject
 				}
 				if (print_every > 0) Console.WriteLine($"Epoch {epoch+1} | Loss: {loss_sum / char_count}\n");
 			}
+		}
+		public void trainRNN(int epochs = 1, int max_words = 5000, double lr = 0.01, bool safe = true, int print_every = 100)
+		{
+
 		}
 		public string inference()
 		{

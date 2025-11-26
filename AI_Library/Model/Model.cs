@@ -8,14 +8,14 @@ using System.Threading.Tasks;
 
 namespace AI_Library.Model
 {
-	public abstract class Model
+	public abstract class Model : ILayer
 	{
 		public Model()
 		{
 			layers = new List<ILayer>();
 		}
 		public List<ILayer> layers;
-		public List<Value> Forward(List<Value> x)
+		public virtual List<Value> Forward(List<Value> x)
 		{
 			foreach (ILayer layer in layers) x = layer.Forward(x);
 			return x;

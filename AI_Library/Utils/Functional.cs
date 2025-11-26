@@ -1,6 +1,7 @@
 ﻿using AI_Library.Model.Engine;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -21,7 +22,46 @@ namespace AI_Library.Utils
 			foreach (Value item in values) output.Add(item.Exp() / sum);
 			return output;
 		}
-		public static Value CrossEntropyLoss(List<Value> probs, List<Value> target)
+        public static List<List<Value>> Matmul(List<List<Value>> a, List<List<Value>> b)
+        {
+            int n = a.Count;                 
+            int m = a[0].Count;              
+            int p = b[0].Count;              
+			Debug.Assert(b.Count == m, $"Matrix dimension mismatch: A is {n}x{m}, but B is {b.Count}x{p}");
+            List<List<Value>> result = new List<List<Value>>(n);
+            for (int i = 0; i < n; i++)
+            {
+                List<Value> row = new List<Value>(p);
+                for (int j = 0; j < p; j++)
+                {
+                    Value sum = new Value(0);
+                    for (int k = 0; k < m; k++) sum += a[i][k] * b[k][j];
+                    row.Add(sum);
+                }
+                result.Add(row);
+            }
+
+            return result;
+        }
+        public static List<Value> Add(this List<Value> a, List<Value> b)
+        {
+            Debug.Assert(a.Count == b.Count, $"Vector length mismatch: a has {a.Count} elements, b has {b.Count} elements");
+            List<Value> result = new List<Value>(a.Count);
+
+            for (int i = 0; i < a.Count; i++)
+                result.Add(a[i] + b[i]);
+
+            return result;
+        }
+        public static Value Dot(List<Value> a, List<Value> b)
+        {
+            Debug.Assert(a.Count == b.Count, "Vector dimension mismatch");
+            Value sum = new Value(0);
+            for (int i = 0; i < a.Count; i++)
+                sum += a[i] * b[i];
+            return sum;
+        }
+        public static Value CrossEntropyLoss(List<Value> probs, List<Value> target)
 		{
 			Value loss = 0;
 			for (int i = 0; i < probs.Count; i++)
