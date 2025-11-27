@@ -1,6 +1,7 @@
 ﻿using AI_Library.Model;
 using AI_Library.Model.Engine;
 using AI_Library.Model.Layers;
+using AI_Library.Model.RecurrentNeuralNetworks;
 using AI_Library.Optim;
 using AI_Library.Optim.Scheduler;
 using AI_Library.Utils;
@@ -17,25 +18,8 @@ namespace TestProject.MakeMore
 		private const int MAX_LENGTH = 16;
 		private const double NOISE_VAL = 1 / 26;
 		private const double CORRECT_VAL = 0.95;
-		private const int HIDDEN_SIZE = 64;
-		private const int NETWORK_DEPTH = 1;
-
-		public class RNNMakemoreModel : RNNModel
-		{
-			private RNN rnn_layer_1;
-			private LinearLayer output_layer;
-			public RNNMakemoreModel(int in_features, int hidden_features, int out_features)
-			{
-				rnn_layer_1 = new RNN(in_features, hidden_features);
-				output_layer = new LinearLayer(hidden_features, out_features);
-				param_layers = [rnn_layer_1, output_layer];
-			}
-			public override (List<Value>, List<List<Value>>) Forward(List<Value> x, List<List<Value>> hidden_state)
-			{
-				(List<Value> rnn_1_outputs, List<Value> rnn_1_hiddens) = rnn_layer_1.Forward(x, hidden_state[0]);
-				return (output_layer.Forward(rnn_1_outputs), [rnn_1_hiddens]);
-			}
-		}
+		private const int HIDDEN_SIZE = 32;
+		private const int NETWORK_DEPTH = 3;
 
 		private RNNModel model;
 		public RNNMakemore(string _path, RNNModel _model, bool _is_onehot = true) : base(_path, _is_onehot)
@@ -44,14 +28,15 @@ namespace TestProject.MakeMore
 		}
 		public RNNMakemore(string _path, int vocab_size, bool _is_onehot = true) : base(_path, _is_onehot)  
 		{
-			model = new RNNMakemoreModel(vocab_size, HIDDEN_SIZE, vocab_size);
+			model = new RNNStack(NETWORK_DEPTH, vocab_size, HIDDEN_SIZE, vocab_size);
+			//model = new GRUStack(NETWORK_DEPTH, vocab_size, HIDDEN_SIZE, vocab_size);
 		}
 		public void train(int epochs = 1, int max_words = 5000,  bool safe = true, int print_every = 100)
 		{
 			model.Train();
 			int word_count = 0;
-			Adam optimizer = new Adam(model.Parameters(), _lr: 0.001);
-			StepLRScheduler scheduler = new StepLRScheduler(optimizer, 10000, 0.5);
+			Adam optimizer = new Adam(model.Parameters(), _lr: 0.01);
+			StepLRScheduler scheduler = new StepLRScheduler(optimizer, 5000, 0.5);
 			for (int epoch = 0; epoch < epochs; epoch++)
 			{
 				if (print_every > 0) Console.WriteLine($"Starting Epoch {epoch + 1}");
@@ -98,7 +83,7 @@ namespace TestProject.MakeMore
 		private List<List<Value>> getInitHiddens()
 		{
 			List<List<Value>> output = new List<List<Value>>();
-			for (int i = 0; i < NETWORK_DEPTH; i++) output.Add([.. Enumerable.Repeat(0, 27)]);
+			for (int i = 0; i < NETWORK_DEPTH; i++) output.Add([.. Enumerable.Repeat(0, HIDDEN_SIZE)]);
 			return output;
 		}
 		public override string inference()

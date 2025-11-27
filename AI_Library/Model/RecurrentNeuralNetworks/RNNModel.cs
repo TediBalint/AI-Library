@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace AI_Library.Model
+namespace AI_Library.Model.RecurrentNeuralNetworks
 {
 	public abstract class RNNModel : Model
 	{

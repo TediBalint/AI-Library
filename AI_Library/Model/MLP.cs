@@ -11,11 +11,19 @@ namespace AI_Library.Model
 {
 	public class MLP : Model
 	{
-		public MLP(int inputs, List<int> outputs, List<Func<Value, Value>>? activations = null)
+		public MLP(int inputs, List<int> outputs, List<Func<Value, Value>>? activations = null, List<WeightInitMode>? weightInitModes = null)
 		{
 			List<int> layer_sizes = [inputs, .. outputs];
-			for (int i = 0; i < outputs.Count; i++) forward_layers.Add(new LinearLayer(layer_sizes[i], layer_sizes[i + 1], activations?[i] ?? Functional.ReLU));
-			param_layers = forward_layers;
+			for (int i = 0; i < outputs.Count; i++)
+			{
+				forward_layers.Add(new LinearLayer(
+					layer_sizes[i],
+					layer_sizes[i + 1],
+					activations?[i] ?? Functional.ReLU
+					, weightInitModes?[i] ?? WeightInitMode.Kaiming
+				));
+			}
+			param_layers = [..forward_layers];
 		}
 	}
 }

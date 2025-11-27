@@ -8,7 +8,7 @@ using System.Reflection.Emit;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace AI_Library.Model
+namespace AI_Library.Model.RecurrentNeuralNetworks
 {
 	public class RNN : Model
 	{
@@ -28,7 +28,7 @@ namespace AI_Library.Model
 		{
 			List<Value> x_proj = Wx.Forward(x);
 			List<Value> h_proj = Wh.Forward(h_prev);
-			List<Value> sum = Functional.Add(x_proj, h_proj);
+			List<Value> sum = x_proj.Add(h_proj);
 			return (activation.Forward(sum), h_proj);
 		}
 	}

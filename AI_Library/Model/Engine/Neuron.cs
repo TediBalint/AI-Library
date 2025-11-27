@@ -13,11 +13,11 @@ namespace AI_Library.Model.Engine
 		private Value b;
 		private Func<Value, Value> activation;
 
-		public Neuron(int inputs, Func<Value, Value>? _activation = null)
+		public Neuron(int inputs, Func<Value, Value>? _activation = null, WeightInitMode weightInitMode = WeightInitMode.Kaiming)
 		{
 			if (_activation == null) activation = Functional.Identity;
 			else activation = _activation;
-			(w,b) = RandomGen.GetKaimingInit(inputs);
+			(w,b) = WeightInitializer.GenNeuronWeights(inputs, weightInitMode);
 		}
 		public Value Forward(List<Value> x)
 		{
