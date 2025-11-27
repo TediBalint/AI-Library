@@ -48,7 +48,12 @@ namespace TestProject
 		private static void LLMTest()
 		{
 			LLM llm = new LLM("LLMProject\\small_data\\");
-			llm.DatasetTest();
+			Thread t = new Thread(() =>
+			{
+				llm.Train(print_every:1);
+			}, 1024 * 1024 * 32);
+			t.Start();
+			//llm.Train();
 		}
 		static void Main(string[] args)
 		{

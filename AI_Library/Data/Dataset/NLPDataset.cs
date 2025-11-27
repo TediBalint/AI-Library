@@ -46,7 +46,6 @@ namespace AI_Library.Data.Dataset
 		}
 		private void loadVocabFromFolder(string folder_path)
 		{
-			Debug.WriteLine(Directory.GetCurrentDirectory());
 			Debug.Assert(Path.Exists(Path.Combine(Directory.GetCurrentDirectory(), folder_path)), $"Folder {folder_path} doesn't exist");
 			foreach (string file_path in Directory.GetFiles(folder_path)) loadVocabFromFile(file_path);
 		}

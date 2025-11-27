@@ -91,7 +91,7 @@ namespace TestProject.MakeMore
 					string word = words[word_idx] + ".";
 					Value loss = 0.0;
 					char input = '.';
-					List<List<Value>> hiddens = getInitHiddens();
+					List<List<Value>> hiddens = Functional.ConstantMatrix(0, HIDDEN_SIZE, NETWORK_DEPTH);
 					for (int i = 0; i < word.Length; i++)
 					{
 						char_count++;
@@ -100,11 +100,11 @@ namespace TestProject.MakeMore
 						List<Value> target = Enumerable.Repeat(new Value(NOISE_VAL), 27).ToList();
 						target[correct_idx] = new Value(CORRECT_VAL);
 						List<Value> model_inputs = getModelInputList(input);
-						(List<Value> model_probes, List<List<Value>> new_hiddens) = model.Forward(model_inputs, hiddens);
+						(List<Value> model_probs, List<List<Value>> new_hiddens) = model.Forward(model_inputs, hiddens);
 						hiddens = new_hiddens;
-						model_probes = Functional.SoftMax(model_probes);
-						loss += Functional.CrossEntropyLoss(model_probes, target);
-						char out_char = itos[multinomial([.. model_probes.Select(x => x.data)])];
+						model_probs = Functional.SoftMax(model_probs);
+						loss += Functional.CrossEntropyLoss(model_probs, target);
+						char out_char = itos[multinomial([.. model_probs.Select(x => x.data)])];
 						if (safe) input = correct_char;
 						else input = out_char;
 					}
@@ -123,17 +123,11 @@ namespace TestProject.MakeMore
 				if (print_every > 0) Console.WriteLine($"Epoch {epoch + 1} | Loss: {loss_sum / char_count}\n");
 			}
 		}
-		private List<List<Value>> getInitHiddens()
-		{
-			List<List<Value>> output = new List<List<Value>>();
-			for (int i = 0; i < NETWORK_DEPTH; i++) output.Add([.. Enumerable.Repeat(0, HIDDEN_SIZE)]);
-			return output;
-		}
 		public override string inference()
 		{
 			model.Eval();
 			string output = "";
-			List<List<Value>> hiddens = getInitHiddens();
+			List<List<Value>> hiddens = Functional.ConstantMatrix(0, HIDDEN_SIZE, NETWORK_DEPTH);
 			int idx = 0;
 			do
 			{

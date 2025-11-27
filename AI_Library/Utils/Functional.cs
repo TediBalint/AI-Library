@@ -120,5 +120,33 @@ namespace AI_Library.Utils
 			foreach (Value v in val) output.Add(func(v));
 			return output;
 		}
+		public static List<Value> ConstantVector(Value value, int x_dim)
+		{
+			List<Value> output = new List<Value>(x_dim);
+			for (int i = 0; i < x_dim; i++) output.Add(value.data);
+			return output;
+		}
+		public static List<List<Value>> ConstantMatrix(Value value, int x_dim, int y_dim)
+		{
+			List<List<Value>> output = new List<List<Value>>(y_dim);
+			for (int i = 0; i < y_dim; i++) output.Add(ConstantVector(value, x_dim));
+			return output;
+		}
+		public static int multinomial(List<double> p)
+		{
+			double sum = p.Sum();
+			double rand = RandomGen.GetDoubleInRange(0, sum);
+			double cumulative = 0.0;
+			for (int i = 0; i < p.Count; i++)
+			{
+				cumulative += p[i];
+				if (rand <= cumulative) return i;
+			}
+			return p.Count - 1;
+		}
+		public static int multinomial(List<Value> p)
+		{
+			return multinomial(p.Select(x => x.data).ToList());
+		}
 	}
 }
