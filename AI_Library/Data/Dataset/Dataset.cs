@@ -8,11 +8,15 @@ using System.Threading.Tasks;
 
 namespace AI_Library.Data.Dataset
 {
-	public class Dataset : IEnumerable<(List<Value> X, Value y)>
+	public class Dataset 
 	{
 		public List<List<Value>> X;
 		public List<Value> y;
-
+		public Dataset()
+		{
+			X = new List<List<Value>>();
+			y = new List<Value>();
+		}
 		public Dataset(List<List<Value>> _x, Func<List<Value>, Value> func)
 		{
 			X = _x;
@@ -39,15 +43,10 @@ namespace AI_Library.Data.Dataset
 		}
 		public IEnumerator<(List<Value> X, Value y)> GetEnumerator()
 		{
-			for (int i = 0; i < Count; i++)
-			{
-				yield return (X[i], y[i]);
-			}
+			for (int i = 0; i < Count; i++) yield return (X[i], y[i]);
 		}
-
-		IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
-		public int Count => y.Count;
-		public int Len => y.Count;
+		public int Count => X.Count;
+		public int Len => X.Count;
 	}
 
 }

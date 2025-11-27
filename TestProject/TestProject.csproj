@@ -12,9 +12,15 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Update="names.txt">
+    <None Remove="LLMProject\big_data\**\*.bi.hu" />
+
+    <Content Include="LLMProject\**\*.bi.hu">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+
+    <Content Include="names.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
+    </Content>
   </ItemGroup>
 
 </Project>

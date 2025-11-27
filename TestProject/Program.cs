@@ -6,6 +6,7 @@ using AI_Library.Optim;
 using AI_Library.Optim.Scheduler;
 using AI_Library.Utils;
 using System.Diagnostics;
+using TestProject.LLMProject;
 using TestProject.MakeMore;
 
 namespace TestProject
@@ -41,13 +42,20 @@ namespace TestProject
 		{
 			RandomGen.SetSeed(42);
 			RNNMakemore m = new RNNMakemore("names.txt", 27);
-			m.train(max_words:1000, print_every:100);
+			m.Train();
 			for (int i = 0; i < 10; i++) Console.WriteLine(m.inference());
+		}
+		private static void LLMTest()
+		{
+			LLM llm = new LLM("LLMProject\\small_data\\");
+			llm.DatasetTest();
 		}
 		static void Main(string[] args)
 		{
 			//SEQMakemoreModelTest();
-			RNNMakemoreModelTest();
+			//RNNMakemoreModelTest();
+			LLMTest();
+
 		}
 		
 	}

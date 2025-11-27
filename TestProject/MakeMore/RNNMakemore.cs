@@ -47,7 +47,7 @@ namespace TestProject.MakeMore
             {
 				List<List<Value>> hiddens = new List<List<Value>>();
 				List<Value> output = embedding_layer.Forward(x);
-                output = gru_layer_1.Forward(x, hidden_state[0]);
+                output = gru_layer_1.Forward(output, hidden_state[0]);
 				hiddens.Add([.. output]);
 				output = dropout_layer_1.Forward(output);
                 output = gru_layer_2.Forward(output, hidden_state[1]);
@@ -69,7 +69,11 @@ namespace TestProject.MakeMore
 			model = new MakeMoreModel(vocab_size, HIDDEN_SIZE, vocab_size);
 
         }
-		public void train(int epochs = 1, int max_words = 5000,  bool safe = true, int print_every = 100)
+		public void Train()
+		{
+			train(max_words: 1000, print_every: 100);
+		}
+		private void train(int epochs = 1, int max_words = 5000,  bool safe = true, int print_every = 100)
 		{
 			model.Train();
 			int word_count = 0;
@@ -82,6 +86,7 @@ namespace TestProject.MakeMore
 				double loss_sum = 0.0;
 				for (int word_idx = 0; word_idx < words.Count; word_idx++)
 				{
+
 					word_count++;
 					string word = words[word_idx] + ".";
 					Value loss = 0.0;
