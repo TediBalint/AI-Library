@@ -34,14 +34,14 @@ namespace TestProject
 			Model model = new SEQMakemoreModel();
 			SEQMakemore m = new SEQMakemore("names.txt", model);
 			m.train(max_words: 1000);
-			for (int i = 0; i < 10; i++) Console.WriteLine(m.inference());
+			for (int i = 0; i < 50; i++) Console.WriteLine(m.inference());
 		}
 		
 		private static void RNNMakemoreModelTest()
 		{
 			RandomGen.SetSeed(42);
 			RNNMakemore m = new RNNMakemore("names.txt", 27);
-			m.train(max_words:2000);
+			m.train(max_words:1000, print_every:100);
 			for (int i = 0; i < 10; i++) Console.WriteLine(m.inference());
 		}
 		static void Main(string[] args)

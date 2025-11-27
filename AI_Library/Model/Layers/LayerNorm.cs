@@ -10,26 +10,23 @@ namespace AI_Library.Model.Layers
 
 		public LayerNorm(int featureCount)
 		{
-            gamma = Enumerable.Range(0, featureCount)
-                  .Select(_ => new Value(1.0))
-                  .ToList();
-
-            beta = Enumerable.Range(0, featureCount)
-                             .Select(_ => new Value(0.0))
-                             .ToList();
-
+			gamma = new List<Value>(featureCount);
+			beta = new List<Value>(featureCount);
+			for (int i = 0; i < featureCount; i++) 
+			{
+				gamma.Add(1.0);
+				beta.Add(0.0);
+			}
         }
 
         public List<Value> Forward(List<Value> x)
 		{
 			int n = x.Count;
 
-			// Compute mean
 			Value mean = 0.0;
 			for (int i = 0; i < n; i++) mean += x[i].data;
 			mean /= n;
 
-			// Compute variance
 			Value variance = 0.0;
 			for (int i = 0; i < n; i++)
 			{

@@ -28,6 +28,7 @@ namespace AI_Library.Optim
 			b2 = _b2;
 			b2_t = 1.0;
 			eps = _eps;
+
 			m_params = Enumerable.Repeat(0.0, parameters.Count).ToList();
 			v_params = Enumerable.Repeat(0.0, parameters.Count).ToList();
 		}

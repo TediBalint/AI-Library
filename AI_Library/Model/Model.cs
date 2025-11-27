@@ -31,6 +31,7 @@ namespace AI_Library.Model
 		public void NoGrad()
 		{
 			foreach (Value item in Parameters()) item.requires_grad = false;
+			foreach (Dropout dropout in forward_layers.OfType<Dropout>()) dropout.is_train = false;
 		}
 		public void Eval()
 		{
@@ -39,6 +40,7 @@ namespace AI_Library.Model
 		public void Train()
 		{
 			foreach (Value item in Parameters()) item.requires_grad = true;
-		}
-	}
+            foreach (Dropout dropout in forward_layers.OfType<Dropout>()) dropout.is_train = true;
+        }
+    }
 }

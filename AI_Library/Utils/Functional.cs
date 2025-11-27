@@ -17,6 +17,7 @@ namespace AI_Library.Utils
 		public static Value Sigmoid(Value val) => val.Sigmoid();
 		public static List<Value> Sigmoid(List<Value> val) => applyFunc(val, Sigmoid);
 		public static Value Identity(Value val) => val;
+		public static List<Value> Identity(List<Value> val) => applyFunc(val, Identity);
         public static List<Value> Concat(List<Value> arr1, List<Value> arr2)
 		{
 			List<Value> result = new List<Value>(arr1.Count + arr2.Count);
