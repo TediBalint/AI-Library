@@ -78,7 +78,7 @@ namespace AI_Library.Model.Engine
 				if(visited.Contains(v)) return;
 				visited.Add(v); 
 				foreach (Value child in v._prev) build_topo(child);
-				topo.Add(v);
+				if(v.requires_grad) topo.Add(v);
 			}
 			build_topo(this);
 			topo.Reverse();

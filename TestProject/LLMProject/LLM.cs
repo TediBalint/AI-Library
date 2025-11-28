@@ -7,7 +7,9 @@ using AI_Library.Optim;
 using AI_Library.Utils;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -31,7 +33,7 @@ namespace TestProject.LLMProject
 			dropout_layer_2 = new Dropout(0.3);
 			norm_layer = new LayerNorm(hidden_size);
 			linear_output = new LinearLayer(hidden_size, output);
-			param_layers = [gru_layer_1, gru_layer_2, norm_layer, linear_output];
+			param_layers = [embedding_layer, gru_layer_1, gru_layer_2, norm_layer, linear_output];
 		}
 		public override (List<Value>, List<List<Value>>) Forward(List<Value> x, List<List<Value>> hidden_state)
 		{
@@ -50,12 +52,13 @@ namespace TestProject.LLMProject
 	{
 		private NLPDataset dataset;
 		private Vocab vocab;
-		private RNNModel model;
+		public RNNModel model;
 
 		private readonly double NOISE_VAL = 0;
 		private const double CORRECT_VAL = 0.95;
 		private const int HIDDEN_SIZE = 32;
 		private const int NETWORK_DEPTH = 2;
+		private const int MAX_LENGTH = 16;
 		public LLM(string folder_path) 
 		{
 			dataset = new NLPDataset(folder_path);
@@ -77,7 +80,7 @@ namespace TestProject.LLMProject
 		{
 			model.Train();
 			int sentence_count = 0;
-			Adam optimizer = new Adam(model.Parameters(), 0.01);
+			Adam optimizer = new Adam(model.Parameters(), 0.005);
 			Console.WriteLine($"Vocab Size: {vocab.vocab_size}");
 			Console.WriteLine($"Model Param count: {model.Parameters().Count}");
 			for (int epoch = 0; epoch < epochs; epoch++) 
@@ -119,12 +122,34 @@ namespace TestProject.LLMProject
 				if (print_every > 0) Console.WriteLine($"Epoch {epoch+1} | Loss: {loss_sum / word_count}");
 			}
 		}
-		public string Inference(string input)
+		public string Inference(string input, int max_length = MAX_LENGTH)
 		{
 			model.Eval();
 			string output = "";
 			List<List<Value>> hiddens = Functional.ConstantMatrix(0, HIDDEN_SIZE, NETWORK_DEPTH);
-			return output;
+			string[] words = input.Replace(vocab.END_TOKEN, "").Replace(vocab.START_TOKEN, "").Split(' ');
+			int word_idx = 0;
+			int output_len = 0;
+			List<Value> model_input = [vocab.stoi[vocab.START_TOKEN]];
+            while (true)
+            {
+                (List<Value> model_probs, hiddens) = model.Forward(model_input, hiddens);
+				if (word_idx >= words.Length) 
+				{
+					model_probs = Functional.SoftMax(model_probs);
+					int out_idx = Functional.multinomial(model_probs);
+					model_input = [out_idx];
+					output_len++;
+					output += vocab.itos[out_idx] + " ";
+					if(output == vocab.START_TOKEN || output_len >= MAX_LENGTH) break;
+				}
+				else
+				{
+					word_idx++;
+					model_input = [vocab.stoi.GetValueOrDefault(words[word_idx - 1], vocab.stoi[vocab.UNKWNOWN_TOKEN])];
+				}
+            }
+            return output;
 		}
 		private List<Value> makeTarget(Value y)
 		{

@@ -2,6 +2,7 @@
 using AI_Library.Model.Layers;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -41,6 +42,25 @@ namespace AI_Library.Model
 		{
 			foreach (Value item in Parameters()) item.requires_grad = true;
             foreach (Dropout dropout in forward_layers.OfType<Dropout>()) dropout.is_train = true;
+        }
+		public void Save(string file_path)
+		{
+			List<Value> parameters = Parameters();
+			using (StreamWriter sw = new StreamWriter(file_path))
+			{
+				for (int i = 0; i < parameters.Count; i++) sw.Write($"{parameters[i].data}{(i == parameters.Count-1 ? "" : " ")}");
+			}
+		}
+		public void Load(string file_path)
+		{
+			List<Value> parameters = Parameters();
+			string[] paramData = File.ReadAllText(file_path).Split(" ");
+			Debug.Assert(paramData.Length == parameters.Count, $"ERROR: Loaded param size ({paramData.Length}) and model param size ({parameters.Count}) don't match");
+			for(int i = 0; i < parameters.Count; i++)
+			{
+				double param = double.Parse(paramData[i]);
+				parameters[i].data = param;
+			}
         }
     }
 }

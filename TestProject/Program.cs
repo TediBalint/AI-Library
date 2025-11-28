@@ -37,7 +37,7 @@ namespace TestProject
 			m.train(max_words: 1000);
 			for (int i = 0; i < 50; i++) Console.WriteLine(m.inference());
 		}
-		
+
 		private static void RNNMakemoreModelTest()
 		{
 			RandomGen.SetSeed(42);
@@ -45,23 +45,29 @@ namespace TestProject
 			m.Train();
 			for (int i = 0; i < 10; i++) Console.WriteLine(m.inference());
 		}
-		private static void LLMTest()
+		private static void TrainLLMTest()
 		{
+			RandomGen.SetSeed(42);
 			LLM llm = new LLM("LLMProject\\small_data\\");
 			Thread t = new Thread(() =>
 			{
-				llm.Train(print_every:1);
-			}, 1024 * 1024 * 32);
+				llm.Train(max_sentences: 100, print_every: 10);
+			}, 1024 * 1024 * 8);
 			t.Start();
-			//llm.Train();
+			t.Join();
+			Console.WriteLine(llm.Inference("Mit csinál az EU?"));
+			llm.model.Save("model_1.tbh");
 		}
+		private static void LoadLLMTest()
+		{
+			LLM llm = new LLM("LLMProject\\small_data\\");
+			llm.model.Load("model_1.tbh");
+        }
 		static void Main(string[] args)
 		{
 			//SEQMakemoreModelTest();
 			//RNNMakemoreModelTest();
-			LLMTest();
-
+			LoadLLMTest();
 		}
-		
 	}
 }
