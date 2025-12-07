@@ -1,12 +1,6 @@
-﻿using AI_Library.Model.Engine;
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using AI_Library.Machine_Learning.Neural_Networks.Engine;
 
-namespace AI_Library.Data.Dataset
+namespace AI_Library.Data.Datasets
 {
 	public class Dataset 
 	{
@@ -41,7 +35,7 @@ namespace AI_Library.Data.Dataset
 				y[index] = value.y;
 			}
 		}
-		public IEnumerator<(List<Value> X, Value y)> GetEnumerator()
+		public IEnumerator<(List<Value>, Value)> GetEnumerator()
 		{
 			for (int i = 0; i < Count; i++) yield return (X[i], y[i]);
 		}

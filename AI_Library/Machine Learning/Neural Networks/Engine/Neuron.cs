@@ -5,14 +5,14 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace AI_Library.Model.Engine
+namespace AI_Library.Machine_Learning.Neural_Networks.Engine
 {
 	public class Neuron
 	{
+		
 		private List<Value> w;
 		private Value b;
 		private Func<Value, Value> activation;
-
 		public Neuron(int inputs, Func<Value, Value>? _activation = null, WeightInitMode weightInitMode = WeightInitMode.Kaiming)
 		{
 			if (_activation == null) activation = Functional.Identity;

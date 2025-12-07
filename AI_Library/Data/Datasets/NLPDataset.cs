@@ -1,13 +1,9 @@
 ﻿using AI_Library.Data.NLP;
-using AI_Library.Model.Engine;
-using System;
-using System.Collections.Generic;
+using AI_Library.Machine_Learning.Neural_Networks.Engine;
 using System.Diagnostics;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 
-namespace AI_Library.Data.Dataset
+namespace AI_Library.Data.Datasets
 {
 	public class NLPDataset : Dataset
 	{

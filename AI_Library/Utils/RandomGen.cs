@@ -1,9 +1,4 @@
-﻿using AI_Library.Model.Engine;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using AI_Library.Machine_Learning.Neural_Networks.Engine;
 
 namespace AI_Library.Utils
 {
@@ -43,18 +38,22 @@ namespace AI_Library.Utils
             for (int i = 0; i < samples; i++)  output.Add(GetRandList(start, end, features));
             return output;
         }
-        public static (List<Value>, Value) GetKaimingInit(int input_shape)
-        {
-            List<Value> w = new List<Value>();
-            double scale = Math.Sqrt(2.0 / input_shape);
+		public static List<int> GenRandIdxs(int max, int size, int min =0)
+		{
+			List<int> output = new List<int>(size);
+			for (int i = 0; i < size; i++) output.Add(rand.Next(min, max));
+			return output;
+		}
+        public static void Shuffle<XType, yType>(List<XType> X, List<yType> y, int? random_state = null)
+		{
+			if(random_state != null) SetSeed(random_state.Value);
+			for (int i = X.Count - 1; i > 0; i--)
+			{
+				int j = Random.Shared.Next(i + 1);
+				(X[i], X[j]) = (X[j], X[i]);
+				(y[i], y[j]) = (y[j], y[i]);
+			}
 
-            for (int i = 0; i < input_shape; i++)
-            {
-                double r = (rand.NextDouble() * 2 - 1) * scale;
-                w.Add(new Value(r, _label: "w"));
-            }
-            Value b = 0.0; b.label = "b";
-            return (w, b);
-        }
+		}
     }
 }

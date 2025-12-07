@@ -1,5 +1,5 @@
-﻿using AI_Library.Model.Engine;
-using AI_Library.Model.Layers;
+﻿using AI_Library.Machine_Learning.Neural_Networks.Engine;
+using AI_Library.Machine_Learning.Neural_Networks.Layers;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -7,7 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace AI_Library.Model
+namespace AI_Library.Machine_Learning.Neural_Networks
 {
 	public abstract class Model : ILayer
 	{

@@ -1,11 +1,6 @@
-﻿using AI_Library.Data.Dataset;
-using AI_Library.Model;
-using AI_Library.Model.Engine;
-using AI_Library.Model.Layers;
-using AI_Library.Optim;
-using AI_Library.Optim.Scheduler;
+﻿using AI_Library.Machine_Learning.Neural_Networks;
+using AI_Library.Machine_Learning.Neural_Networks.Layers;
 using AI_Library.Utils;
-using System.Diagnostics;
 using TestProject.LLMProject;
 using TestProject.MakeMore;
 
@@ -48,26 +43,31 @@ namespace TestProject
 		private static void TrainLLMTest()
 		{
 			RandomGen.SetSeed(42);
-			LLM llm = new LLM("LLMProject\\small_data\\");
+			LLM llm = new LLM("LLMProject/small_data/");
+			llm.model.Load("model_1.tbh");
 			Thread t = new Thread(() =>
 			{
 				llm.Train(max_sentences: 100, print_every: 10);
 			}, 1024 * 1024 * 8);
 			t.Start();
 			t.Join();
-			Console.WriteLine(llm.Inference("Mit csinál az EU?"));
 			llm.model.Save("model_1.tbh");
 		}
 		private static void LoadLLMTest()
 		{
-			LLM llm = new LLM("LLMProject\\small_data\\");
+			LLM llm = new LLM("LLMProject/small_data/");
 			llm.model.Load("model_1.tbh");
-        }
+			Console.WriteLine(llm.Inference("Mit csinál?", evaluate:true));
+		}
+
+		private static void DecisionTreeTest()
+		{
+
+		}
+
 		static void Main(string[] args)
 		{
-			//SEQMakemoreModelTest();
-			//RNNMakemoreModelTest();
-			LoadLLMTest();
+			SEQMakemoreModelTest();
 		}
 	}
 }

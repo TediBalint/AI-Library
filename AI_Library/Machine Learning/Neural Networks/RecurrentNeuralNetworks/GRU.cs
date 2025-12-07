@@ -1,8 +1,8 @@
-﻿using AI_Library.Model.Engine;
-using AI_Library.Model.Layers;
+﻿using AI_Library.Machine_Learning.Neural_Networks.Engine;
+using AI_Library.Machine_Learning.Neural_Networks.Layers;
 using AI_Library.Utils;
 
-namespace AI_Library.Model.RecurrentNeuralNetworks
+namespace AI_Library.Machine_Learning.Neural_Networks.RecurrentNeuralNetworks
 {
 	public class GRU : Model
 	{

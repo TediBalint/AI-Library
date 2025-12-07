@@ -1,6 +1,6 @@
-﻿using AI_Library.Data.Dataset;
-using AI_Library.Model;
-using AI_Library.Model.Engine;
+﻿using AI_Library.Data.Datasets;
+using AI_Library.Machine_Learning.Neural_Networks;
+using AI_Library.Machine_Learning.Neural_Networks.Engine;
 using AI_Library.Optim;
 using AI_Library.Utils;
 using System.Diagnostics;
@@ -11,11 +11,14 @@ namespace TestProject
     {
         public static void CircleClassifTest()
         {
-            Stopwatch sw = Stopwatch.StartNew();
+            const string SAVE_FILE_PATH = "circle_model.tbh";
+
+			Stopwatch sw = Stopwatch.StartNew();
             double LR = 0.01;
             int EPOCHS = 100;
             CircleClassifierDataset circleDataset = new CircleClassifierDataset(100, 0.5, 0.5, 1.0, 1.2);
             MLP model = new MLP(2, [30, 30, 1], [Functional.ReLU, Functional.ReLU, Functional.Sigmoid]);
+            if (File.Exists(SAVE_FILE_PATH)) model.Load(SAVE_FILE_PATH);
             Adam optimizer = new Adam(model.Parameters(), _lr: LR);
             for (int i = 0; i < EPOCHS; i++)
             {
@@ -31,6 +34,7 @@ namespace TestProject
             }
             sw.Stop();
             Console.WriteLine($"\nTraining Time: {sw.ElapsedMilliseconds} ms");
+            model.Save(SAVE_FILE_PATH);
             //optimizer.PrintParameters();
         }
         public static void AdamTest()

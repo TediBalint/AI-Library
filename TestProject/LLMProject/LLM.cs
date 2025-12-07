@@ -1,17 +1,10 @@
-﻿using AI_Library.Data.Dataset;
+﻿using AI_Library.Data.Datasets;
 using AI_Library.Data.NLP;
-using AI_Library.Model.Engine;
-using AI_Library.Model.Layers;
-using AI_Library.Model.RecurrentNeuralNetworks;
+using AI_Library.Machine_Learning.Neural_Networks.Engine;
+using AI_Library.Machine_Learning.Neural_Networks.Layers;
+using AI_Library.Machine_Learning.Neural_Networks.RecurrentNeuralNetworks;
 using AI_Library.Optim;
 using AI_Library.Utils;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace TestProject.LLMProject
 {
@@ -76,13 +69,14 @@ namespace TestProject.LLMProject
 			}
 			Console.WriteLine();
 		}
-		public void Train(int epochs = 1, int max_sentences = 1000, bool safe = true, int print_every = 100)
+		public void Train(int epochs = 1, int max_sentences = 1000, bool safe = true, int print_every = 100, bool random = true)
 		{
 			model.Train();
 			int sentence_count = 0;
 			Adam optimizer = new Adam(model.Parameters(), 0.005);
 			Console.WriteLine($"Vocab Size: {vocab.vocab_size}");
 			Console.WriteLine($"Model Param count: {model.Parameters().Count}");
+			Console.WriteLine($"Dataset length: {dataset.Count}");
 			for (int epoch = 0; epoch < epochs; epoch++) 
 			{
 				if(print_every > 0) Console.WriteLine($"Starting Epoch {epoch + 1}");
@@ -92,14 +86,15 @@ namespace TestProject.LLMProject
 				{
 					sentence_count++;
 					List<Value> sentence = dataset[sentence_idx];
+					if(random) sentence = dataset[RandomGen.rand.Next(sentence_count)];
 					List<List<Value>> hiddens = Functional.ConstantMatrix(0, HIDDEN_SIZE, NETWORK_DEPTH);
 					List<Value> model_inputs = [sentence[0]];
 					Value loss = 0.0;
 					for(int word_idx = 0; word_idx < sentence.Count-1; word_idx++)
 					{
 						word_count++;
-						Value correct_char = sentence[word_idx];
-						List<Value> target = makeTarget(correct_char);
+						Value correct_word = sentence[word_idx];
+						List<Value> target = makeTarget(correct_word);
 						(List<Value> model_probs, List<List<Value>> new_hiddens) = model.Forward(model_inputs, hiddens);
 						hiddens = new_hiddens;
 						model_probs = Functional.SoftMax(model_probs);
@@ -113,7 +108,7 @@ namespace TestProject.LLMProject
 					loss.Backward();
 					optimizer.step();
 					if ((sentence_idx + 1) % print_every == 0 && print_every > 0) Console.WriteLine($"Sentence {sentence_idx + 1} | Loss: {loss_sum / word_count}");
-					if (sentence_count > max_sentences)
+					if (sentence_count >= max_sentences)
 					{
 						if (print_every > 0) Console.WriteLine($"Exiting training because reached max sentences {max_sentences}\nepoch: {epoch + 1}\nLoss: {loss_sum / word_count}");
 						return;
@@ -122,21 +117,24 @@ namespace TestProject.LLMProject
 				if (print_every > 0) Console.WriteLine($"Epoch {epoch+1} | Loss: {loss_sum / word_count}");
 			}
 		}
-		public string Inference(string input, int max_length = MAX_LENGTH)
+		public string Inference(string input, int max_length = MAX_LENGTH, bool evaluate = false)
 		{
 			model.Eval();
 			string output = "";
 			List<List<Value>> hiddens = Functional.ConstantMatrix(0, HIDDEN_SIZE, NETWORK_DEPTH);
-			string[] words = input.Replace(vocab.END_TOKEN, "").Replace(vocab.START_TOKEN, "").Split(' ');
+			input = input.Replace(vocab.END_TOKEN, "").Replace(vocab.START_TOKEN, "").Trim();
+			string[] words = input.Split(' ');
+			List<Value> targets = vocab.Transform(input);
 			int word_idx = 0;
 			int output_len = 0;
+			double loss_sum = 0.0;
 			List<Value> model_input = [vocab.stoi[vocab.START_TOKEN]];
             while (true)
             {
                 (List<Value> model_probs, hiddens) = model.Forward(model_input, hiddens);
+				model_probs = Functional.SoftMax(model_probs);
 				if (word_idx >= words.Length) 
 				{
-					model_probs = Functional.SoftMax(model_probs);
 					int out_idx = Functional.multinomial(model_probs);
 					model_input = [out_idx];
 					output_len++;
@@ -145,10 +143,15 @@ namespace TestProject.LLMProject
 				}
 				else
 				{
+					model_input = [vocab.stoi.GetValueOrDefault(words[word_idx], vocab.stoi[vocab.UNKWNOWN_TOKEN])];
+					if (evaluate)
+					{
+						loss_sum += Functional.CrossEntropyLoss(model_probs, makeTarget(targets[word_idx])).data;
+					}
 					word_idx++;
-					model_input = [vocab.stoi.GetValueOrDefault(words[word_idx - 1], vocab.stoi[vocab.UNKWNOWN_TOKEN])];
 				}
             }
+			if(evaluate) Console.WriteLine(loss_sum / words.Length);
             return output;
 		}
 		private List<Value> makeTarget(Value y)

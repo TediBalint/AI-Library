@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace AI_Library.Model.Engine
+namespace AI_Library.Machine_Learning.Neural_Networks.Engine
 {
 	public class Value
 	{
