@@ -67,7 +67,8 @@ namespace TestProject
 
 		static void Main(string[] args)
 		{
-			SEQMakemoreModelTest();
+			SeriesTests.BasicTests();
+			//SEQMakemoreModelTest();
 		}
 	}
 }

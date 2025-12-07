@@ -7,15 +7,13 @@ using System.Threading.Tasks;
 
 namespace AI_Library.Data.Series
 {
-	public partial class Series<TData, TIndex>
-		where TData : IEquatable<TData>
-		where TIndex : IEquatable<TIndex>
+	public partial class Series
 	{
-		public Series<TData, TIndex> iloc(int idx)
+		public Series iloc(int idx)
 		{
-			return new Series<TData, TIndex>([data[idx]], [index[idx]]);
+			return new Series([data[idx]], [index[idx]]);
 		}
-		public Series<TData, TIndex> iloc(string idxs)
+		public Series iloc(string idxs)
 		{
 			int getSecondChar(string str)
 			{
@@ -44,21 +42,21 @@ namespace AI_Library.Data.Series
 			}
 			else throw new Exception($"Inavalid expression in iloc(string): {idxs}");
 		}
-		public Series<TData, TIndex> iloc(List<int> idx)
+		public Series iloc(List<int> idx)
 		{
-			List<TData> _data = new List<TData>();
-			List<TIndex> _index = new List<TIndex>();
+			List<double> _data = new List<double>();
+			List<int> _index = new List<int>();
 			foreach (int _idx in idx)
 			{
 				_data.Add(data[_idx]);
 				_index.Add(index[_idx]);
 			}
-			return new Series<TData, TIndex>(_data, _index);
+			return new Series(_data, _index);
 		}
-		public Series<TData, TIndex> loc(TData value)
+		public Series loc(double value)
 		{
-			List<TData> _data = new List<TData>();
-			List<TIndex> _index = new List<TIndex>();
+			List<double> _data = new List<double>();
+			List<int> _index = new List<int>();
 			for (int i = 0; i < Count; i++)
 			{
 				if (data[i]!.Equals(value))
@@ -67,12 +65,12 @@ namespace AI_Library.Data.Series
 					_index.Add(index[i]);
 				}
 			}
-			return new Series<TData, TIndex>(_data, _index);
+			return new Series(_data, _index);
 		}
-		public Series<TData, TIndex> loc(HashSet<TIndex> idxs)
+		public Series loc(HashSet<int> idxs)
 		{
-			List<TData> _data = new List<TData>();
-			List<TIndex> _index = new List<TIndex>();
+			List<double> _data = new List<double>();
+			List<int> _index = new List<int>();
 			for (int i = 0; i < Count; i++)
 			{
 				if (idxs.Contains(_index[i]))
@@ -81,17 +79,17 @@ namespace AI_Library.Data.Series
 					_index.Remove(index[i]);
 				}
 			}
-			return new Series<TData, TIndex>(_data, _index);
+			return new Series(_data, _index);
 		}
-		public Series<TData, TIndex> loc(IEnumerable<TIndex> idxs)
+		public Series loc(IEnumerable<int> idxs)
 		{
 			return loc(idxs.ToHashSet());
 		}
-		public Series<TData, TIndex> loc(List<bool> true_labels)
+		public Series loc(List<bool> true_labels)
 		{
 			Debug.Assert(Count == true_labels.Count, "Data size is not the same as true_labels size in loc(List<bool>)");
-			List<TData> _data = new List<TData>();
-			List<TIndex> _index = new List<TIndex>();
+			List<double> _data = new List<double>();
+			List<int> _index = new List<int>();
 			for (int i = 0; i < Count; i++)
 			{
 				if (true_labels[i])
@@ -100,9 +98,9 @@ namespace AI_Library.Data.Series
 					_index.Remove(index[i]);
 				}
 			}
-			return new Series<TData, TIndex>(_data, _index);
+			return new Series(_data, _index);
 		}
-        public List<TData> unique() => data.ToHashSet().ToList();
+        public List<double> unique() => data.ToHashSet().ToList();
 
 	}
 }

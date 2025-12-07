@@ -9,7 +9,6 @@ namespace AI_Library.Data.DataFrame
 {
 	public class DataFrame
 	{
-		private List<Series<string, int>> columns;
 		
 	}
 }

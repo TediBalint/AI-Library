@@ -12,13 +12,13 @@ namespace TestProject
 	{
 		public static void BasicTests()
 		{
-			Series<double> a = new Series<double>([..Enumerable.Range(0, 10)]);
-			Series<double> b = new Series<double>([..Enumerable.Range(0, 10)]);
+			Series a = new Series([.. Enumerable.Range(0, 10)]);
+			Series b = new Series([.. Enumerable.Range(0, 10)]);
 			Console.WriteLine(a);
 			Console.WriteLine(a.loc(3));
-			Console.WriteLine(a*b);
-			Console.WriteLine(a/3.0);
-			Console.WriteLine(a.astype<int, int>());
+			Console.WriteLine(a * b);
+			Console.WriteLine(a / 3.0);
+			//Console.WriteLine(a.astype<int, int>());
 		}
 		
 	}

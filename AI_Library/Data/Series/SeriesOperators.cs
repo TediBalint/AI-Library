@@ -8,83 +8,107 @@ using System.Threading.Tasks;
 
 namespace AI_Library.Data.Series
 {
-	public partial class Series<TData, TIndex>
-	where TIndex : IEquatable<TIndex>
-	where TData : IEquatable<TData>
+	public partial class Series
 	{
 
-		public static Series<TData> operator +(Series<TData, TIndex> curr, Series<TData, TIndex> other)
+		public static Series operator +(Series curr, Series other)
 		{
 			Debug.Assert(curr.Count == other.Count, "Series lengths must match");
-			List<TData> _data = [.. curr.data];
-			for (int i = 0; i < curr.Count; i++) _data[i] += (dynamic)other.data[i];
-			return new Series<TData>(_data);
+			List<double> _data = new List<double>(curr.Count);
+			for (int i = 0; i < curr.Count; i++) _data.Add(curr.data[i] + other.data[i]);
+			return new Series(_data);
 		}
-
-		public static Series<TData> operator -(Series<TData, TIndex> curr, Series<TData, TIndex> other)
+		public static Series operator *(Series curr, Series other)
 		{
 			Debug.Assert(curr.Count == other.Count, "Series lengths must match");
-			List<TData> _data = [.. curr.data];
-			for (int i = 0; i < curr.Count; i++) _data[i] -= (dynamic)other.data[i];
-			return new Series<TData>(_data);
+			List<double> _data = new List<double>(curr.Count);
+			for (int i = 0; i < curr.Count; i++) _data.Add(curr.data[i] * other.data[i]);
+			return new Series(_data);
 		}
 
-		public static Series<TData> operator *(Series<TData, TIndex> curr, Series<TData, TIndex> other)
+		public static Series operator /(Series curr, Series other)
 		{
 			Debug.Assert(curr.Count == other.Count, "Series lengths must match");
-			List<TData> _data = [.. curr.data];
-			for (int i = 0; i < curr.Count; i++) _data[i] *= (dynamic)other.data[i];
-			return new Series<TData>(_data);
+			List<double> _data = new List<double>(curr.Count);
+			for (int i = 0; i < curr.Count; i++) _data.Add(curr.data[i] / other.data[i]);
+			return new Series(_data);
 		}
-
-		public static Series<TData> operator /(Series<TData, TIndex> curr, Series<TData, TIndex> other)
+		public static Series operator %(Series curr, Series other)
 		{
 			Debug.Assert(curr.Count == other.Count, "Series lengths must match");
-			List<TData> _data = [.. curr.data];
-			for (int i = 0; i < curr.Count; i++) _data[i] /= (dynamic)other.data[i];
-			return new Series<TData>(_data);
+			List<double> _data = new List<double>(curr.Count);
+			for (int i = 0; i < curr.Count; i++) _data.Add(curr.data[i] % other.data[i]);
+			return new Series(_data);
 		}
-
-		public static Series<TData> operator +(Series<TData, TIndex> curr, double num)
+		public static Series operator -(Series curr, Series other)
 		{
-			List<TData> _data = [.. curr.data];
-			for (int i = 0; i < curr.Count; i++) _data[i] = (TData)((dynamic)_data[i] + num) ;
-			return new Series<TData>(_data);
+			return curr + (-other);
 		}
-		public static Series<TData> operator +(double num, Series<TData, TIndex> curr)
+		public static double operator ^(Series curr, Series other)
 		{
-			return num + curr;
+			Debug.Assert(curr.Count == other.Count, "Series lengths must match");
+			double output = 0;
+			for (int i = 0; i < curr.Count; i++) output += curr.data[i] * other.data[i];
+			return output;
 		}
-		public static Series<TData> operator -(Series<TData, TIndex> curr, double num)
+		public static Series operator +(Series curr, double num)
+		{
+			List<double> _data = new List<double>(curr.Count);
+			for (int i = 0; i < curr.Count; i++) _data.Add(curr.data[i] + num);
+			return new Series(_data);
+		}
+		public static Series operator +(double num, Series curr)
+		{
+			return curr + num;
+		}
+		public static Series operator %(Series curr, double num)
+		{
+			List<double> _data = new List<double>(curr.Count);
+			for (int i = 0; i < curr.Count; i++) _data.Add(curr.data[i] % num);
+			return new Series(_data);
+		}
+		public static Series operator %(double num, Series curr)
+		{
+			List<double> _data = new List<double>(curr.Count);
+			for (int i = 0; i < curr.Count; i++) _data.Add(num % curr.data[i]);
+			return new Series(_data);
+		}
+		public static Series operator -(Series curr, double num)
 		{
 			return curr + (-num);
 		}
-		public static Series<TData> operator -(double num, Series<TData, TIndex> curr)
+		
+		public static Series operator -(double num, Series curr)
 		{
-			List<TData> _data = [.. curr.data];
-			for (int i = 0; i < curr.Count; i++) _data[i] = (TData)(num-(dynamic)_data[i]);
-			return new Series<TData>(_data);
+			return -curr + num;
 		}
-		public static Series<TData> operator *(Series<TData, TIndex> curr, double num)
+		public static Series operator *(Series curr, double num)
 		{
-			List<TData> _data = [.. curr.data];
-			for (int i = 0; i < curr.Count; i++) _data[i] = (TData)(num * (dynamic)_data[i]);
-			return new Series<TData>(_data);
+			List<double> _data = new List<double>(curr.Count);
+			for (int i = 0; i < curr.Count; i++) _data.Add(curr.data[i] * num);
+			return new Series(_data);
 		}
-		public static Series<TData> operator *(double num, Series<TData, TIndex> curr)
+		public static Series operator *(double num, Series curr)
 		{
 			return curr * num;
 		}
-		public static Series<TData> operator /(Series<TData, TIndex> curr, double num)
+		public static Series operator /(Series curr, double num)
 		{
 			return curr * (1 / num);
 		}
-		public static Series<TData> operator /(double num, Series<TData, TIndex> curr)
+		public static Series operator /(double num, Series curr)
 		{
-			List<TData> _data = [.. curr.data];
-			for (int i = 0; i < curr.Count; i++) _data[i] = (TData)(num / (dynamic)_data[i]);
-			return new Series<TData>(_data);
+			List<double> _data = new List<double>(curr.Count);
+			for (int i = 0; i < curr.Count; i++) _data.Add(num / curr.data[i]);
+			return new Series(_data);
 		}
+		public static Series operator -(Series curr)
+		{
+			List<double> _data = new List<double>(curr.Count);
+			for (int i = 0; i < curr.Count; i++) _data.Add(-curr.data[i]);
+			return new Series(_data);
+		}
+		
 
 	}
 
